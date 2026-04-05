@@ -28,3 +28,18 @@ Install Nginx reverse proxy to make this application available
 
 `sudo apt-get update`
 `sudo apt install nginx`
+
+
+# Architecture Flow:
+# Browser → Nginx → Django (Gunicorn) → MySQL
+#
+# Startup Order (controlled via depends_on + healthcheck):
+# 1. db starts and becomes healthy
+# 2. django_app starts (after db is ready)
+# 3. nginx starts (after django is ready)
+#
+# Key Concepts:
+# - "depends_on + condition: service_healthy" ensures proper startup order
+# - Services communicate using Docker network DNS (service names, not localhost)
+# - Nginx acts as reverse proxy (single public entry point)
+# - MySQL data is persisted using volumes
